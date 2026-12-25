@@ -59,7 +59,8 @@ const setLang=l=>{R.lang=l;R.dir=l==='he'?'rtl':'ltr';const s=l==='he'?'who-he':
 V.forEach(v=>fill(v,v===ch?'ch1':v.id.slice(2)));
 let l0='he';try{l0=localStorage.getItem('lang')||'he'}catch(e){}if(location.hash==='#en')l0='en';setLang(l0);addEventListener('hashchange',()=>{if(location.hash==='#en')setLang('en')});
 document.getElementById('lang').onclick=()=>{const l=R.lang==='he'?'en':'he';setLang(l);try{localStorage.setItem('lang',l)}catch(e){}};
-V.forEach(v=>v.addEventListener('play',()=>V.forEach(o=>o!==v&&o.pause())));
+// Starting a film unloads the others, so their open connections don't hold it up. Each keeps its place.
+V.forEach(v=>v.addEventListener('play',()=>{if(v._t&&v._s===v.src)v.currentTime=v._t;v._t=0;V.forEach(o=>{if(o===v||(o.readyState===0&&o.networkState!==2))return;o._t=o.ended?0:o.currentTime;o._s=o.src;o.pause();o.load()})}));
 const B=[...document.querySelectorAll('#film button')],go=(n,play)=>{B.forEach(b=>b.dataset.n==n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));ch.poster='v/ch'+n+'.jpg';ch.src='v/ch'+n+'.mp4';fill(ch,'ch'+n);if(play)ch.play().catch(()=>{})};
 B.forEach(b=>b.onclick=()=>go(b.dataset.n,true));ch.onended=()=>{const c=+B.find(b=>b.hasAttribute('aria-current')).dataset.n;if(c<7)go(c+1,true)};
 }</script></body></html>
